@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce PM Monday Gantt &amp; Weekly Ops Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#1e1b4b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .gantt-bar {
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .gantt-bar:hover {
+      box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.25);
+      filter: brightness(1.03);
+    }
+    .gantt-bar.interacting {
+      z-index: 30;
+      box-shadow: 0 14px 28px -6px rgba(79, 70, 229, 0.45);
+    }
+
+    .resize-handle {
+      cursor: ew-resize;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 antialiased">
+  <!-- Toast Notification Stack -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+              E-Commerce PM Monday Gantt &amp; Weekly Ops Suite
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              Every Monday Seller Performance &amp; Traffic Update
+            </span>
+          </div>
+          <p id="anchorWeekBanner" class="text-xs text-slate-400 mt-0.5 truncate">
+            Loading anchor Monday schedule...
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="alignNextMondayBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition"
+          title="Shift schedule baseline to the next Monday and align Monday check-ins"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Apply Monday Update Mode
+        </button>
+
+        <button
+          type="button"
+          id="openNewTaskModalBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          + Add Gantt Task
+        </button>
+
+        <button
+          type="button"
+          id="downloadStandaloneHtmlBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition"
+          title="Download standalone HTML file including your current saved state"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download HTML
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span>Tracked Managed Sellers</span>
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        </div>
+        <div id="kpiTotalSellers" class="text-2xl font-bold text-slate-900">0</div>
+        <div id="kpiGmvSummary" class="text-xs text-slate-500 mt-1">Actual GMV vs. Target GMV</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span>Avg. Attainment Rate</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <div id="kpiAvgAchievement" class="text-2xl font-bold text-emerald-600">0.0%</div>
+        <div id="kpiAchievementSub" class="text-xs text-slate-500 mt-1">On-target &amp; near-target breakdown</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span>At-Risk / Below-Target Sellers</span>
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        </div>
+        <div id="kpiAtRiskSellers" class="text-2xl font-bold text-rose-600">0</div>
+        <div class="text-xs text-slate-500 mt-1">Priority Monday GMV &amp; traffic review</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span>Monday Ops Progress</span>
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        </div>
+        <div id="kpiMondayCompletion" class="text-2xl font-bold text-indigo-600">0%</div>
+        <div id="kpiTaskCountSub" class="text-xs text-slate-500 mt-1">Completed tasks</div>
+      </div>
+    </section>
+
+    <!-- PM Filter & Adjustment Controls -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Timeline Controls:</span>
+
+          <!-- Day / Week Zoom -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button
+              type="button"
+              id="viewDayBtn"
+              data-scale="day"
+              class="scale-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition"
+            >
+              Day View
+            </button>
+            <button
+              type="button"
+              id="viewWeekBtn"
+              data-scale="week"
+              class="scale-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+            >
+              Week View
+            </button>
+          </div>
+
+          <!-- Week Filter -->
+          <select
+            id="weekFilterSelect"
+            aria-label="Filter by week"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+          >
+            <option value="ALL">All Weeks (W1 – W8)</option>
+            <option value="W1">W1 (Anchor Monday Week)</option>
+            <option value="W2">W2</option>
+            <option value="W3">W3</option>
+            <option value="W4">W4</option>
+            <option value="W5">W5</option>
+            <option value="W6">W6</option>
+            <option value="W7">W7</option>
+            <option value="W8">W8</option>
+          </select>
+
+          <!-- Category & Risk Filter -->
+          <select
+            id="categoryFilterSelect"
+            aria-label="Filter by task category"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+          >
+            <option value="ALL">All Categories</option>
+            <option value="Seller Performance">Seller Performance</option>
+            <option value="Traffic Update">Traffic Update</option>
+            <option value="AM Sync">AM Sync</option>
+            <option value="Data Prep">Data Prep</option>
+            <option value="Escalation">Escalation</option>
+            <option value="RISK_ONLY">At-Risk / Escalations Only</option>
+          </select>
+
+          <!-- Recurrence Filter -->
+          <select
+            id="recurrenceFilterSelect"
+            aria-label="Filter by recurrence type"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+          >
+            <option value="ALL">All Cadences (One-off &amp; Recurring)</option>
+            <option value="RECURRING">Recurring Tasks Only</option>
+            <option value="ONE_OFF">One-off Tasks Only</option>
+          </select>
+
+          <!-- Anchor Monday Date -->
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <label for="anchorDateInput" class="text-xs font-medium text-slate-600">Anchor Monday:</label>
+            <input
+              type="date"
+              id="anchorDateInput"
+              class="text-xs font-semibold text-slate-800 bg-transparent outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Import / Export / Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="exportJsonBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition"
+          >
+            Export JSON
+          </button>
+          <button
+            type="button"
+            id="importJsonTriggerBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition"
+          >
+            Import JSON
+          </button>
+          <input type="file" id="importJsonFileInput" accept=".json,application/json" class="hidden" />
+
+          <button
+            type="button"
+            id="exportCsvBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+          >
+            Export CSV
+          </button>
+
+          <button
+            type="button"
+            id="resetTemplateBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+          >
+            Reset Default Template
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Interactive Gantt Chart with Direct Drag & Resize + Day Ruler -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Monday Ops Workflow Gantt Chart (Visual Drag &amp; Resize)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            <strong>Drag bar center</strong> to shift dates across the day ruler, <strong>drag left/right edge handles</strong> to resize duration (min 1 day) with live snap guides, or <strong>click task title</strong> to edit &amp; configure recurrence.
+          </p>
+        </div>
+
+        <!-- Category Legend -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>Seller Performance
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>Traffic Update
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-violet-600"></span>AM Sync
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-slate-600"></span>Data Prep
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>Escalation
+          </span>
+        </div>
+      </div>
+
+      <!-- Floating Snap Tooltip during Drag / Resize -->
+      <div
+        id="ganttSnapTooltip"
+        class="hidden fixed z-50 pointer-events-none px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-700"
+      ></div>
+
+      <!-- Gantt Body -->
+      <div id="ganttContainer" class="overflow-x-auto custom-scroll relative"></div>
+    </section>
+
+    <!-- 2 & 3. Managed Seller Performance + Traffic Update & AM Report Generator -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- 2. Managed Seller Performance Attainment Tracker -->
+      <section class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Managed Seller Performance Attainment Tracker
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Track weekly Monday GMV targets vs. actuals, traffic, CVR, and attainment status across Account Managers.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="syncMondaySellerTasksBtn"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
+            >
+              Sync Monday Review Task
+            </button>
+            <button
+              type="button"
+              id="openSellerModalBtn"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+            >
+              + Add Seller
+            </button>
+          </div>
+        </div>
+
+        <!-- Seller Filter Bar -->
+        <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <div class="flex flex-wrap items-center gap-1.5" id="sellerStatusFilterGroup">
+            <button type="button" data-seller-filter="ALL" class="seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">
+              All Sellers
+            </button>
+            <button type="button" data-seller-filter="On Target" class="seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+              On Target (&ge;100%)
+            </button>
+            <button type="button" data-seller-filter="Near Target" class="seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+              Near Target (80–99%)
+            </button>
+            <button type="button" data-seller-filter="Below Target" class="seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+              Below Target (&lt;80%)
+            </button>
+          </div>
+          <input
+            type="text"
+            id="sellerSearchInput"
+            placeholder="Search seller or AM..."
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-indigo-500 outline-none w-full sm:w-44"
+          />
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Seller / AM</th>
+                <th class="py-3 px-3 text-right">Actual / Target GMV</th>
+                <th class="py-3 px-3 text-right">Sessions / CVR</th>
+                <th class="py-3 px-3">Attainment</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sellersTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Traffic Update & AM Report Generator -->
+      <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Traffic Update &amp; AM Report Generator
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Log weekly channel shifts and generate a Monday briefing ready to share with Account Managers.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="openTrafficModalBtn"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition shrink-0"
+          >
+            + Add Traffic Log
+          </button>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <div class="space-y-2.5 max-h-64 overflow-y-auto custom-scroll pr-1" id="trafficListContainer"></div>
+
+          <div class="pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label for="amBriefTextarea" class="text-xs font-bold text-slate-700">
+                Monday Account Manager (AM) Report Brief
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="regenerateBriefBtn"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                >
+                  Regenerate
+                </button>
+                <button
+                  type="button"
+                  id="copyBriefBtn"
+                  class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+                >
+                  Copy Brief
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="amBriefTextarea"
+              rows="12"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none custom-scroll"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. Monday PM Checklist & Custom PM Tool Builder -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Monday Ops Checklist -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Monday Ops Checklist</h2>
+            <p class="text-xs text-slate-500">Standardize pre-sync checks before handing off to Account Managers.</p>
+          </div>
+          <span id="checklistProgressBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+            0 / 0 Done
+          </span>
+        </div>
+
+        <form id="checklistForm" class="flex items-center gap-2">
+          <input
+            type="text"
+            id="newChecklistInput"
+            placeholder="Add a Monday PM checklist item..."
+            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 outline-none"
+          />
+          <button
+            type="submit"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-indigo-600 text-white transition shrink-0"
+          >
+            Add Item
+          </button>
+        </form>
+
+        <ul id="checklistContainer" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></ul>
+      </section>
+
+      <!-- Custom PM Note / KPI Tool Builder -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Custom PM Widgets &amp; Quick Notes</h2>
+            <p class="text-xs text-slate-500">Create custom operational KPIs, SLA notes, or campaign trackers for your team.</p>
+          </div>
+        </div>
+
+        <form id="customWidgetForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input
+            type="text"
+            id="widgetTitleInput"
+            required
+            placeholder="Widget label (e.g., SLA Turnaround)"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 outline-none"
+          />
+          <input
+            type="text"
+            id="widgetValueInput"
+            required
+            placeholder="Value (e.g., < 2 hrs)"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 outline-none"
+          />
+          <button
+            type="submit"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+          >
+            + Add Widget
+          </button>
+        </form>
+
+        <div id="customWidgetsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>E-Commerce PM Monday Gantt &amp; Weekly Ops Suite &middot; Auto-saved in browser localStorage</span>
+      <span>Direct bar drag/resize &bull; Recurring schedules &bull; Managed Seller &amp; Traffic AM reporting</span>
+    </div>
+  </footer>
+
+  <!-- Task Create / Edit Modal (with Recurrence Settings) -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-xl w-full max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="taskModalTitle" class="text-base font-bold text-slate-900">Add Gantt Task</h3>
+        <button type="button" id="closeTaskModalBtn" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="taskForm" class="p-5 space-y-4 text-xs">
+        <input type="hidden" id="taskIdInput" />
+
+        <div>
+          <label for="taskTitleInput" class="block font-semibold text-slate-700 mb-1">Task Title *</label>
+          <input
+            type="text"
+            id="taskTitleInput"
+            required
+            placeholder="e.g., Monday 09:00 Managed Seller Performance Review"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskCategorySelect" class="block font-semibold text-slate-700 mb-1">Category</label>
+            <select id="taskCategorySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+              <option value="Seller Performance">Seller Performance</option>
+              <option value="Traffic Update">Traffic Update</option>
+              <option value="AM Sync">AM Sync</option>
+              <option value="Data Prep">Data Prep</option>
+              <option value="Escalation">Escalation</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="taskWeekSelect" class="block font-semibold text-slate-700 mb-1">Sprint / Week Tag</label>
+            <select id="taskWeekSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+              <option value="W1">W1</option>
+              <option value="W2">W2</option>
+              <option value="W3">W3</option>
+              <option value="W4">W4</option>
+              <option value="W5">W5</option>
+              <option value="W6">W6</option>
+              <option value="W7">W7</option>
+              <option value="W8">W8</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskStartDateInput" class="block font-semibold text-slate-700 mb-1">Start Date *</label>
+            <input type="date" id="taskStartDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="taskEndDateInput" class="block font-semibold text-slate-700 mb-1">End Date *</label>
+            <input type="date" id="taskEndDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskOwnerInput" class="block font-semibold text-slate-700 mb-1">Owner</label>
+            <input type="text" id="taskOwnerInput" placeholder="e.g., Alex Chen (PM)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="taskRelatedSellerInput" class="block font-semibold text-slate-700 mb-1">Related Sellers / Group</label>
+            <input type="text" id="taskRelatedSellerInput" placeholder="e.g., All Managed Sellers / Tier-1 Accounts" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskStatusSelect" class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="taskStatusSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="At Risk">At Risk</option>
+            </select>
+          </div>
+          <div>
+            <label for="taskProgressInput" class="block font-semibold text-slate-700 mb-1">Completion (0–100%)</label>
+            <input type="number" id="taskProgressInput" min="0" max="100" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Recurrence Configuration Section -->
+        <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-indigo-950 flex items-center gap-1.5">
+              <span>&#x1F504;</span> Recurrence Schedule
+            </span>
+            <span id="recurrenceSummaryHint" class="text-[11px] font-medium text-indigo-700">One-off task</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="taskRecurrenceFreqSelect" class="block font-semibold text-slate-700 mb-1">Frequency</label>
+              <select id="taskRecurrenceFreqSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+                <option value="none">None (One-off)</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="biweekly">Bi-weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="taskRecurrenceIntervalInput" class="block font-semibold text-slate-700 mb-1">Repeat Every</label>
+              <input
+                type="number"
+                id="taskRecurrenceIntervalInput"
+                min="1"
+                max="12"
+                value="1"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="taskRecurrenceEndModeSelect" class="block font-semibold text-slate-700 mb-1">End Rule</label>
+              <select id="taskRecurrenceEndModeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+                <option value="count">After N occurrences</option>
+                <option value="until">Until end date</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="recurrenceEndCountGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="taskRecurrenceCountInput" class="block font-semibold text-slate-700 mb-1">Occurrences (1–24)</label>
+              <input
+                type="number"
+                id="taskRecurrenceCountInput"
+                min="1"
+                max="24"
+                value="4"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none"
+              />
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 py-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="taskReplaceSeriesCheckbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span>Regenerate future instances in series on save</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="recurrenceEndDateGroup" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="taskRecurrenceUntilInput" class="block font-semibold text-slate-700 mb-1">Repeat Until Date</label>
+              <input
+                type="date"
+                id="taskRecurrenceUntilInput"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none"
+              />
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 py-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="taskReplaceSeriesUntilCheckbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span>Regenerate series occurrences on save</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="duplicateTaskBtn" class="hidden px-3 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              Duplicate
+            </button>
+            <button type="button" id="deleteTaskBtn" class="hidden px-3 py-2 rounded-xl font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+              Delete
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelTaskModalBtn" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Save Task
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Seller Create / Edit Modal -->
+  <div id="sellerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="sellerModalTitle" class="text-base font-bold text-slate-900">Add Managed Seller</h3>
+        <button type="button" id="closeSellerModalBtn" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="sellerForm" class="p-5 space-y-4 text-xs">
+        <input type="hidden" id="sellerIdInput" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sellerNameInput" class="block font-semibold text-slate-700 mb-1">Seller Name *</label>
+            <input type="text" id="sellerNameInput" required placeholder="e.g., Lumina Home & Living" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="sellerAmInput" class="block font-semibold text-slate-700 mb-1">Account Manager (AM) *</label>
+            <input type="text" id="sellerAmInput" required placeholder="e.g., Jordan Lee (AM)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sellerTargetGmvInput" class="block font-semibold text-slate-700 mb-1">Weekly GMV Target ($) *</label>
+            <input type="number" id="sellerTargetGmvInput" required min="0" step="100" value="50000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="sellerActualGmvInput" class="block font-semibold text-slate-700 mb-1">Actual GMV ($) *</label>
+            <input type="number" id="sellerActualGmvInput" required min="0" step="100" value="44000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sellerTrafficInput" class="block font-semibold text-slate-700 mb-1">Weekly Sessions</label>
+            <input type="number" id="sellerTrafficInput" min="0" step="10" value="18500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="sellerCvrInput" class="block font-semibold text-slate-700 mb-1">Conversion Rate CVR (%)</label>
+            <input type="number" id="sellerCvrInput" min="0" max="100" step="0.1" value="2.8" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="sellerNoteInput" class="block font-semibold text-slate-700 mb-1">Monday Review Notes / Action Item</label>
+          <input type="text" id="sellerNoteInput" placeholder="e.g., Hero SKU stockout for 2 days; AM to coordinate restock & bid boost" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" id="cancelSellerModalBtn" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            Save Seller
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Traffic Log Create Modal -->
+  <div id="trafficModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Traffic Update Channel Log</h3>
+        <button type="button" id="closeTrafficModalBtn" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="trafficForm" class="p-5 space-y-4 text-xs">
+        <div>
+          <label for="trafficChannelSelect" class="block font-semibold text-slate-700 mb-1">Traffic Channel</label>
+          <select id="trafficChannelSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none">
+            <option value="Organic Search">Organic Search</option>
+            <option value="Paid Search / Onsite Ads">Paid Search / Onsite Ads</option>
+            <option value="Campaign / Promo Traffic">Campaign / Promo Traffic</option>
+            <option value="CRM / Repeat Traffic">CRM / Repeat Traffic</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="trafficChangePctInput" class="block font-semibold text-slate-700 mb-1">WoW Traffic Change (%) *</label>
+            <input type="number" id="trafficChangePctInput" required step="0.1" value="8.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label for="trafficCvrDeltaInput" class="block font-semibold text-slate-700 mb-1">CVR Delta (pp)</label>
+            <input type="number" id="trafficCvrDeltaInput" step="0.05" value="0.2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="trafficReasonInput" class="block font-semibold text-slate-700 mb-1">Driver &amp; AM Recommendation *</label>
+          <textarea
+            id="trafficReasonInput"
+            rows="3"
+            required
+            placeholder="e.g., Weekend free-shipping promo lifted onsite impressions; recommend AM prune low-ROAS keywords."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 outline-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" id="cancelTrafficModalBtn" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl font-semibold bg-sky-600 hover:bg-sky-700 text-white transition">
+            Add Log
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ECOM_PM_MONDAY_GANTT_EN_V1';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      const CATEGORY_STYLES = {
+        'Seller Performance': {
+          bar: 'bg-indigo-600 text-white border-indigo-700',
+          badge: 'bg-indigo-100 text-indigo-800',
+        },
+        'Traffic Update': {
+          bar: 'bg-sky-600 text-white border-sky-700',
+          badge: 'bg-sky-100 text-sky-800',
+        },
+        'AM Sync': {
+          bar: 'bg-violet-600 text-white border-violet-700',
+          badge: 'bg-violet-100 text-violet-800',
+        },
+        'Data Prep': {
+          bar: 'bg-slate-600 text-white border-slate-700',
+          badge: 'bg-slate-200 text-slate-800',
+        },
+        'Escalation': {
+          bar: 'bg-rose-600 text-white border-rose-700',
+          badge: 'bg-rose-100 text-rose-800',
+        },
+      };
+
+      const STATUS_STYLES = {
+        'Not Started': 'bg-slate-100 text-slate-700 border-slate-200',
+        'In Progress': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Completed': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'At Risk': 'bg-rose-50 text-rose-700 border-rose-200',
+      };
+
+      const FREQ_LABELS = {
+        none: 'One-off',
+        daily: 'Daily',
+        weekly: 'Weekly',
+        biweekly: 'Bi-weekly',
+        monthly: 'Monthly',
+      };
+
+      function parseDateStr(dateStr) {
+        const [y, m, d] = String(dateStr).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0);
+      }
+
+      function formatDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysStr(dateStr, deltaDays) {
+        const dt = parseDateStr(dateStr);
+        dt.setDate(dt.getDate() + deltaDays);
+        return formatDateStr(dt);
+      }
+
+      function addMonthsStr(dateStr, deltaMonths) {
+        const dt = parseDateStr(dateStr);
+        dt.setMonth(dt.getMonth() + deltaMonths);
+        return formatDateStr(dt);
+      }
+
+      function diffDaysStr(startStr, endStr) {
+        const a = parseDateStr(startStr).getTime();
+        const b = parseDateStr(endStr).getTime();
+        return Math.round((b - a) / DAY_MS);
+      }
+
+      function getNextMondayStr(fromDate = new Date()) {
+        const dt = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+        const dayOfWeek = dt.getDay();
+        const daysUntilMonday = dayOfWeek === 1 ? 7 : (8 - dayOfWeek) % 7;
+        dt.setDate(dt.getDate() + (daysUntilMonday === 0 ? 7 : daysUntilMonday));
+        return formatDateStr(dt);
+      }
+
+      function getCurrentOrUpcomingMondayStr(fromDate = new Date()) {
+        const dt = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+        const dayOfWeek = dt.getDay();
+        const offset = dayOfWeek === 1 ? 0 : (8 - dayOfWeek) % 7;
+        dt.setDate(dt.getDate() + offset);
+        return formatDateStr(dt);
+      }
+
+      function formatReadableDate(dateStr) {
+        const dt = parseDateStr(dateStr);
+        return dt.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      }
+
+      function formatShortMonthDay(dateStr) {
+        const dt = parseDateStr(dateStr);
+        return dt.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+        });
+      }
+
+      function formatCurrency(num) {
+        return '$' + Math.round(Number(num) || 0).toLocaleString('en-US');
+      }
+
+      function calcAchievementPct(actual, target) {
+        if (!target || target <= 0) return 0;
+        return Math.round((Number(actual || 0) / Number(target)) * 1000) / 10;
+      }
+
+      function getSellerStatusBadgeInfo(pct) {
+        if (pct >= 100) {
+          return { label: 'On Target', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' };
+        }
+        if (pct >= 80) {
+          return { label: 'Near Target', cls: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' };
+        }
+        return { label: 'Below Target', cls: 'bg-rose-100 text-rose-800 border-rose-200', dot: 'bg-rose-500' };
+      }
+
+      function formatRecurrenceBadge(recurrence) {
+        if (!recurrence || !recurrence.freq || recurrence.freq === 'none') return '';
+        const interval = Math.max(1, Number(recurrence.interval) || 1);
+        const freqName = FREQ_LABELS[recurrence.freq] || recurrence.freq;
+        return interval > 1 ? `Every ${interval} ${freqName}` : freqName;
+      }
+
+      function inferWeekLabelFromDate(dateStr, anchorMondayStr) {
+        const delta = diffDaysStr(anchorMondayStr, dateStr);
+        const weekIdx = Math.max(1, Math.min(8, Math.floor(delta / 7) + 1));
+        return `W${weekIdx}`;
+      }
+
+      // Expand recurring instances from base task config
+      function expandRecurrenceInstances(baseTask, recurrenceCfg, anchorMondayStr) {
+        const freq = recurrenceCfg?.freq || 'none';
+        const interval = Math.max(1, Number(recurrenceCfg?.interval) || 1);
+        const endMode = recurrenceCfg?.endMode || 'count';
+        const countLimit = Math.max(1, Math.min(24, Number(recurrenceCfg?.count) || 4));
+        const untilDateStr = recurrenceCfg?.untilDate || addDaysStr(baseTask.startDate, 28);
+
+        const durationDays = Math.max(0, diffDaysStr(baseTask.startDate, baseTask.endDate));
+        const seriesId = baseTask.seriesId || `series-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+        if (freq === 'none') {
+          return [
+            {
+              ...baseTask,
+              seriesId: null,
+              recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+            },
+          ];
+        }
+
+        const instances = [];
+        let occIndex = 0;
+
+        while (occIndex < 24) {
+          if (endMode === 'count' && occIndex >= countLimit) break;
+
+          let occStart;
+          if (occIndex === 0) {
+            occStart = baseTask.startDate;
+          } else if (freq === 'daily') {
+            occStart = addDaysStr(baseTask.startDate, occIndex * interval);
+          } else if (freq === 'weekly') {
+            occStart = addDaysStr(baseTask.startDate, occIndex * interval * 7);
+          } else if (freq === 'biweekly') {
+            occStart = addDaysStr(baseTask.startDate, occIndex * interval * 14);
+          } else if (freq === 'monthly') {
+            occStart = addMonthsStr(baseTask.startDate, occIndex * interval);
+          } else {
+            break;
+          }
+
+          if (endMode === 'until' && diffDaysStr(occStart, untilDateStr) < 0) {
+            break;
+          }
+
+          const occEnd = addDaysStr(occStart, durationDays);
+          instances.push({
+            ...baseTask,
+            id: occIndex === 0 && baseTask.id ? baseTask.id : `t-${seriesId}-${occIndex + 1}`,
+            seriesId,
+            occurrenceIndex: occIndex + 1,
+            week: inferWeekLabelFromDate(occStart, anchorMondayStr),
+            startDate: occStart,
+            endDate: occEnd,
+            status: occIndex === 0 ? baseTask.status : 'Not Started',
+            progress: occIndex === 0 ? baseTask.progress : 0,
+            recurrence: {
+              freq,
+              interval,
+              endMode,
+              count: countLimit,
+              untilDate: untilDateStr,
+            },
+          });
+
+          occIndex++;
+        }
+
+        return instances;
+      }
+
+      function createDefaultTemplate(anchorMonday) {
+        const w1Mon = anchorMonday;
+        const w2Mon = addDaysStr(w1Mon, 7);
+
+        const tasks = [
+          {
+            id: 't-w1-1',
+            title: 'Pull Friday–Sunday Managed Seller GMV & Order Snapshot',
+            category: 'Data Prep',
+            week: 'W1',
+            startDate: addDaysStr(w1Mon, -3),
+            endDate: addDaysStr(w1Mon, -1),
+            owner: 'Alex Chen (PM)',
+            relatedSeller: 'All Managed Sellers',
+            status: 'Completed',
+            progress: 100,
+            seriesId: 'series-monday-prep',
+            recurrence: { freq: 'weekly', interval: 1, endMode: 'count', count: 2, untilDate: '' },
+          },
+          {
+            id: 't-w1-2',
+            title: 'Monday 09:00 Managed Seller Performance Attainment Review',
+            category: 'Seller Performance',
+            week: 'W1',
+            startDate: w1Mon,
+            endDate: w1Mon,
+            owner: 'Alex Chen (PM)',
+            relatedSeller: 'Priority Seller Cohort',
+            status: 'In Progress',
+            progress: 75,
+            seriesId: 'series-monday-perf',
+            recurrence: { freq: 'weekly', interval: 1, endMode: 'count', count: 2, untilDate: '' },
+          },
+          {
+            id: 't-w1-3',
+            title: 'Diagnose GMV, Sessions & CVR Attainment Gaps',
+            category: 'Escalation',
+            week: 'W1',
+            startDate: w1Mon,
+            endDate: addDaysStr(w1Mon, 1),
+            owner: 'Alex Chen (PM) / Ops Analytics',
+            relatedSeller: 'Below-Target Sellers',
+            status: 'At Risk',
+            progress: 50,
+            seriesId: null,
+            recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+          },
+          {
+            id: 't-w1-4',
+            title: 'Monday Traffic Update & Channel Shift Compilation',
+            category: 'Traffic Update',
+            week: 'W1',
+            startDate: w1Mon,
+            endDate: addDaysStr(w1Mon, 1),
+            owner: 'Alex Chen (PM)',
+            relatedSeller: 'All Traffic Channels',
+            status: 'In Progress',
+            progress: 65,
+            seriesId: 'series-monday-traffic',
+            recurrence: { freq: 'weekly', interval: 1, endMode: 'count', count: 2, untilDate: '' },
+          },
+          {
+            id: 't-w1-5',
+            title: 'Share Traffic & Seller Brief with Account Managers (AMs)',
+            category: 'AM Sync',
+            week: 'W1',
+            startDate: addDaysStr(w1Mon, 1),
+            endDate: addDaysStr(w1Mon, 2),
+            owner: 'Alex Chen (PM) & AM Team',
+            relatedSeller: 'Account Managers',
+            status: 'Not Started',
+            progress: 25,
+            seriesId: null,
+            recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+          },
+          {
+            id: 't-w2-2',
+            title: 'Monday 09:00 Managed Seller Performance Attainment Review',
+            category: 'Seller Performance',
+            week: 'W2',
+            startDate: w2Mon,
+            endDate: w2Mon,
+            owner: 'Alex Chen (PM)',
+            relatedSeller: 'Priority Seller Cohort',
+            status: 'Not Started',
+            progress: 0,
+            seriesId: 'series-monday-perf',
+            recurrence: { freq: 'weekly', interval: 1, endMode: 'count', count: 2, untilDate: '' },
+          },
+          {
+            id: 't-w2-4',
+            title: 'Monday Traffic Update & Channel Shift Compilation',
+            category: 'Traffic Update',
+            week: 'W2',
+            startDate: w2Mon,
+            endDate: addDaysStr(w2Mon, 1),
+            owner: 'Alex Chen (PM)',
+            relatedSeller: 'All Traffic Channels',
+            status: 'Not Started',
+            progress: 0,
+            seriesId: 'series-monday-traffic',
+            recurrence: { freq: 'weekly', interval: 1, endMode: 'count', count: 2, untilDate: '' },
+          },
+        ];
+
+        const sellers = [
+          {
+            id: 's-1',
+            name: 'Lumina Home & Living',
+            am: 'Jordan Lee',
+            targetGmv: 65000,
+            actualGmv: 70200,
+            traffic: 24800,
+            cvr: 3.4,
+            note: 'Promo hero SKUs outperformed at 108%; maintain ad spend.',
+          },
+          {
+            id: 's-2',
+            name: 'Verdant Botanicals Flagship',
+            am: 'Maya Patel',
+            targetGmv: 52000,
+            actualGmv: 45760,
+            traffic: 19200,
+            cvr: 2.6,
+            note: 'At 88% attainment; organic search dipped slightly—refresh bundle offers.',
+          },
+          {
+            id: 's-3',
+            name: 'Apex Trail & Gear Co.',
+            am: 'Sam Rivera',
+            targetGmv: 80000,
+            actualGmv: 56000,
+            traffic: 17400,
+            cvr: 1.9,
+            note: 'At 70% attainment (At Risk); low stock on top SKU hurt CVR—AM restock sync needed.',
+          },
+          {
+            id: 's-4',
+            name: 'Paws & Co. Essentials',
+            am: 'Jordan Lee',
+            targetGmv: 38000,
+            actualGmv: 39900,
+            traffic: 14100,
+            cvr: 3.1,
+            note: 'At 105% attainment; repeat customer orders remained steady.',
+          },
+        ];
+
+        const trafficLogs = [
+          {
+            id: 'tr-1',
+            channel: 'Organic Search',
+            changePct: -4.2,
+            cvrDelta: -0.15,
+            reason: 'Long-tail keyword rank fluctuations; refine product titles & search tags.',
+          },
+          {
+            id: 'tr-2',
+            channel: 'Paid Search / Onsite Ads',
+            changePct: 12.6,
+            cvrDelta: 0.25,
+            reason: 'Monday campaign budget boost lifted impressions; audit low-ROAS SKUs with AMs.',
+          },
+          {
+            id: 'tr-3',
+            channel: 'Campaign / Promo Traffic',
+            changePct: 18.0,
+            cvrDelta: 0.4,
+            reason: 'Weekend free-shipping & bundle event drove higher traffic and conversion.',
+          },
+        ];
+
+        const checklist = [
+          { id: 'chk-1', text: 'Verify Seller GMV & order exports match platform reporting cutoff', done: true },
+          { id: 'chk-2', text: 'Flag all sellers below 80% attainment for AM escalation', done: true },
+          { id: 'chk-3', text: 'Summarize WoW channel traffic & CVR shifts for Traffic Update', done: false },
+          { id: 'chk-4', text: 'Send Monday brief & action items to Account Managers', done: false },
+        ];
+
+        const customWidgets = [
+          { id: 'w-1', title: 'AM Brief SLA', value: 'Mon 11:00 AM' },
+          { id: 'w-2', title: 'Target Attainment Floor', value: '80.0% Warning / 100% Goal' },
+        ];
+
+        return {
+          anchorMonday,
+          scale: 'day',
+          weekFilter: 'ALL',
+          categoryFilter: 'ALL',
+          recurrenceFilter: 'ALL',
+          sellerStatusFilter: 'ALL',
+          sellerSearch: '',
+          tasks,
+          sellers,
+          trafficLogs,
+          checklist,
+          customWidgets,
+          customBrief: '',
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        const defaultAnchor = getCurrentOrUpcomingMondayStr(new Date());
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.sellers)) {
+              return {
+                ...createDefaultTemplate(parsed.anchorMonday || defaultAnchor),
+                ...parsed,
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to load localStorage state, using default template:', err);
+        }
+        return createDefaultTemplate(defaultAnchor);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Failed to save to localStorage:', err);
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-800',
+          success: 'bg-emerald-700 text-white border-emerald-800',
+          warning: 'bg-amber-600 text-white border-amber-700',
+          error: 'bg-rose-700 text-white border-rose-800',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0');
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
+      }
+
+      function generateAmBriefText() {
+        const mondayLabel = formatReadableDate(state.anchorMonday);
+        const totalTarget = state.sellers.reduce((acc, s) => acc + Number(s.targetGmv || 0), 0);
+        const totalActual = state.sellers.reduce((acc, s) => acc + Number(s.actualGmv || 0), 0);
+        const overallPct = totalTarget > 0 ? ((totalActual / totalTarget) * 100).toFixed(1) : '0.0';
+
+        const atRiskSellers = state.sellers.filter((s) => calcAchievementPct(s.actualGmv, s.targetGmv) < 80);
+        const achievedSellers = state.sellers.filter((s) => calcAchievementPct(s.actualGmv, s.targetGmv) >= 100);
+
+        const sellerLines = state.sellers.map((s) => {
+          const pct = calcAchievementPct(s.actualGmv, s.targetGmv);
+          const info = getSellerStatusBadgeInfo(pct);
+          return `• [${info.label} ${pct}%] ${s.name} (AM: ${s.am}): Actual ${formatCurrency(s.actualGmv)} / Target ${formatCurrency(s.targetGmv)} | Sessions ${Number(s.traffic || 0).toLocaleString()} | CVR ${Number(s.cvr || 0).toFixed(1)}%${s.note ? ` — ${s.note}` : ''}`;
+        });
+
+        const trafficLines = state.trafficLogs.map((t) => {
+          const sign = Number(t.changePct) >= 0 ? '+' : '';
+          const cvrSign = Number(t.cvrDelta) >= 0 ? '+' : '';
+          return `• ${t.channel}: Sessions ${sign}${t.changePct}% (CVR ${cvrSign}${t.cvrDelta}pp) — ${t.reason}`;
+        });
+
+        const riskActionLines =
+          atRiskSellers.length > 0
+            ? atRiskSellers.map(
+                (s) =>
+                  `⚠️ ${s.name} (AM: ${s.am}): Currently at ${calcAchievementPct(s.actualGmv, s.targetGmv)}% attainment — review inventory, ad bids, and promo levers.`
+              )
+            : ['✅ No below-threshold sellers flagged this Monday; keep current campaign cadence.'];
+
+        return [
+          `[Monday Managed Seller Performance & Traffic Update | Anchor Monday: ${mondayLabel}]`,
+          ``,
+          `1. Managed Seller Performance Summary`,
+          `• Tracked Sellers: ${state.sellers.length} (${achievedSellers.length} On Target, ${atRiskSellers.length} Below Target)`,
+          `• Overall GMV Attainment: ${overallPct}% (${formatCurrency(totalActual)} actual vs. ${formatCurrency(totalTarget)} target)`,
+          ...(sellerLines.length ? sellerLines : ['• No seller records logged']),
+          ``,
+          `2. Traffic Update`,
+          ...(trafficLines.length ? trafficLines : ['• No channel traffic logs recorded']),
+          ``,
+          `3. Account Manager (AM) Action Items`,
+          ...riskActionLines,
+        ].join('\n');
+      }
+
+      function refreshAmBriefTextarea(forceRegenerate = false) {
+        const textarea = document.getElementById('amBriefTextarea');
+        if (forceRegenerate || !state.customBrief) {
+          state.customBrief = generateAmBriefText();
+          saveState();
+        }
+        textarea.value = state.customBrief;
+      }
+
+      function renderKpis() {
+        const totalSellers = state.sellers.length;
+        const totalTarget = state.sellers.reduce((sum, s) => sum + Number(s.targetGmv || 0), 0);
+        const totalActual = state.sellers.reduce((sum, s) => sum + Number(s.actualGmv || 0), 0);
+
+        const pctList = state.sellers.map((s) => calcAchievementPct(s.actualGmv, s.targetGmv));
+        const avgPct =
+          pctList.length > 0 ? (pctList.reduce((a, b) => a + b, 0) / pctList.length).toFixed(1) : '0.0';
+
+        const achievedCount = pctList.filter((p) => p >= 100).length;
+        const nearCount = pctList.filter((p) => p >= 80 && p < 100).length;
+        const atRiskCount = pctList.filter((p) => p < 80).length;
+
+        const totalTasks = state.tasks.length;
+        const completedTasks = state.tasks.filter((t) => t.status === 'Completed').length;
+        const avgTaskProgress =
+          totalTasks > 0
+            ? Math.round(state.tasks.reduce((sum, t) => sum + Number(t.progress || 0), 0) / totalTasks)
+            : 0;
+
+        document.getElementById('kpiTotalSellers').textContent = `${totalSellers}`;
+        document.getElementById('kpiGmvSummary').textContent = `${formatCurrency(totalActual)} actual / ${formatCurrency(totalTarget)} target`;
+        document.getElementById('kpiAvgAchievement').textContent = `${avgPct}%`;
+        document.getElementById('kpiAchievementSub').textContent = `${achievedCount} On Target · ${nearCount} Near Target`;
+        document.getElementById('kpiAtRiskSellers').textContent = `${atRiskCount}`;
+        document.getElementById('kpiMondayCompletion').textContent = `${avgTaskProgress}%`;
+        document.getElementById('kpiTaskCountSub').textContent = `${completedTasks} of ${totalTasks} tasks completed`;
+        document.getElementById('anchorWeekBanner').textContent =
+          `Anchor Monday: ${formatReadableDate(state.anchorMonday)} (${state.anchorMonday}) · Overall GMV Attainment: ${
+            totalTarget > 0 ? ((totalActual / totalTarget) * 100).toFixed(1) : '0.0'
+          }%`;
+        document.getElementById('anchorDateInput').value = state.anchorMonday;
+      }
+
+      function getFilteredTasks() {
+        return state.tasks.filter((task) => {
+          if (state.weekFilter !== 'ALL' && task.week !== state.weekFilter) return false;
+          if (state.categoryFilter === 'RISK_ONLY') {
+            if (!(task.status === 'At Risk' || task.category === 'Escalation')) return false;
+          } else if (state.categoryFilter !== 'ALL' && task.category !== state.categoryFilter) {
+            return false;
+          }
+
+          const isRecurring = Boolean(task.recurrence && task.recurrence.freq && task.recurrence.freq !== 'none');
+          if (state.recurrenceFilter === 'RECURRING' && !isRecurring) return false;
+          if (state.recurrenceFilter === 'ONE_OFF' && isRecurring) return false;
+
+          return true;
+        });
+      }
+
+      // Render Gantt Chart with Day Ruler, Direct Bar Drag, and Left/Right Edge Resize Handles
+      function renderGantt() {
+        const container = document.getElementById('ganttContainer');
+        const filteredTasks = getFilteredTasks();
+
+        const timelineStart = addDaysStr(state.anchorMonday, -3);
+        const timelineEnd = addDaysStr(state.anchorMonday, 27);
+        const totalDays = diffDaysStr(timelineStart, timelineEnd) + 1;
+
+        const isWeekScale = state.scale === 'week';
+        const pxPerDay = isWeekScale ? 28 : 46;
+        const timelineWidth = totalDays * pxPerDay;
+
+        const days = [];
+        for (let i = 0; i < totalDays; i++) {
+          const dStr = addDaysStr(timelineStart, i);
+          const dt = parseDateStr(dStr);
+          const weekdayShort = dt.toLocaleDateString('en-US', { weekday: 'short' });
+          days.push({
+            index: i,
+            dateStr: dStr,
+            dayNum: dt.getDate(),
+            monthShort: dt.toLocaleDateString('en-US', { month: 'short' }),
+            weekdayShort,
+            isMonday: dt.getDay() === 1,
+            isAnchorMonday: dStr === state.anchorMonday,
+          });
+        }
+
+        const headerCellsHtml = days
+          .map((d) => {
+            const topLabel = isWeekScale
+              ? d.isMonday
+                ? `${d.monthShort} ${d.dayNum}`
+                : `${d.dayNum}`
+              : `${d.monthShort} ${d.dayNum}`;
+            const subLabel = isWeekScale ? (d.isMonday ? 'Mon' : '') : d.weekdayShort;
+            const highlightCls = d.isAnchorMonday
+              ? 'bg-indigo-100 text-indigo-900 font-bold border-b-2 border-indigo-600'
+              : d.isMonday
+              ? 'bg-indigo-50/80 text-indigo-700 font-semibold'
+              : 'text-slate-600';
+
+            return `
+              <div
+                data-ruler-day-index="${d.index}"
+                style="width: ${pxPerDay}px;"
+                class="shrink-0 h-12 border-r border-slate-200/90 flex flex-col items-center justify-center text-[11px] select-none ${highlightCls}"
+                title="${formatReadableDate(d.dateStr)}"
+              >
+                <span>${topLabel}</span>
+                ${subLabel ? `<span class="text-[10px] opacity-75">${subLabel}</span>` : ''}
+              </div>
+            `;
+          })
+          .join('');
+
+        const gridColsHtml = days
+          .map((d) => {
+            const bgCls = d.isAnchorMonday
+              ? 'bg-indigo-50/40'
+              : d.isMonday
+              ? 'bg-slate-50/90'
+              : '';
+            return `<div data-grid-day-index="${d.index}" style="width: ${pxPerDay}px;" class="shrink-0 h-full border-r border-slate-100 ${bgCls}"></div>`;
+          })
+          .join('');
+
+        const rowsHtml =
+          filteredTasks.length === 0
+            ? `
+              <div class="p-10 text-center text-xs text-slate-500">
+                No Gantt tasks match the current filters. Click "+ Add Gantt Task" or adjust your filter controls.
+              </div>
+            `
+            : filteredTasks
+                .map((task) => {
+                  const rawOffset = diffDaysStr(timelineStart, task.startDate);
+                  const durationDays = Math.max(1, diffDaysStr(task.startDate, task.endDate) + 1);
+                  const leftPx = rawOffset * pxPerDay;
+                  const widthPx = Math.max(pxPerDay * 0.92, durationDays * pxPerDay - 4);
+
+                  const catStyle = CATEGORY_STYLES[task.category] || CATEGORY_STYLES['Seller Performance'];
+                  const statusStyle = STATUS_STYLES[task.status] || STATUS_STYLES['Not Started'];
+                  const recBadge = formatRecurrenceBadge(task.recurrence);
+
+                  return `
+                    <div class="flex border-b border-slate-100 hover:bg-slate-50/60 transition min-h-[60px]">
+                      <!-- Left Task Info Column -->
+                      <div class="w-72 sm:w-80 shrink-0 px-4 py-2.5 border-r border-slate-200 flex flex-col justify-center gap-1 bg-white sticky left-0 z-10">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                          <div class="flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${catStyle.badge}">${escapeHtml(task.category)}</span>
+                            ${
+                              recBadge
+                                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Recurring cadence: ${escapeHtml(recBadge)}">&#x1F504; ${escapeHtml(recBadge)}</span>`
+                                : ''
+                            }
+                          </div>
+                          <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(task.week)} · ${durationDays}d</span>
+                        </div>
+                        <button
+                          type="button"
+                          data-edit-task="${task.id}"
+                          class="text-left text-xs font-bold text-slate-800 hover:text-indigo-600 truncate transition"
+                          title="Click to edit task: ${escapeHtml(task.title)}"
+                        >
+                          ${escapeHtml(task.title)}
+                        </button>
+                        <div class="flex items-center justify-between text-[10px] text-slate-500">
+                          <span class="truncate">${escapeHtml(task.owner || 'Unassigned')}</span>
+                          <span class="px-1.5 py-0.2 rounded border ${statusStyle}">${escapeHtml(task.status)}</span>
+                        </div>
+                      </div>
+
+                      <!-- Right Interactive Gantt Bar Track -->
+                      <div style="width: ${timelineWidth}px;" class="relative shrink-0 flex items-center">
+                        <div class="absolute inset-0 flex pointer-events-none">${gridColsHtml}</div>
+                        <div
+                          data-gantt-bar="${task.id}"
+                          data-px-per-day="${pxPerDay}"
+                          data-timeline-start="${timelineStart}"
+                          style="left: ${leftPx + 2}px; width: ${widthPx}px;"
+                          class="gantt-bar relative z-10 h-8 rounded-lg border flex items-center justify-between text-[11px] font-semibold cursor-grab active:cursor-grabbing ${catStyle.bar}"
+                          title="${escapeHtml(task.title)} (${formatReadableDate(task.startDate)} – ${formatReadableDate(task.endDate)}, ${durationDays}d)"
+                        >
+                          <!-- Left Edge Resize Handle -->
+                          <span
+                            data-resize-handle="start"
+                            class="resize-handle h-full w-2.5 shrink-0 flex items-center justify-center rounded-l-lg bg-black/15 hover:bg-white/30"
+                            title="Drag left edge to adjust start date"
+                          >|</span>
+
+                          <!-- Center Move Area -->
+                          <span class="truncate px-1.5 flex-1 text-left">${escapeHtml(task.title)}</span>
+                          <span class="shrink-0 pr-1 text-[10px] opacity-90">${formatShortMonthDay(task.startDate)}</span>
+
+                          <!-- Right Edge Resize Handle -->
+                          <span
+                            data-resize-handle="end"
+                            class="resize-handle h-full w-2.5 shrink-0 flex items-center justify-center rounded-r-lg bg-black/15 hover:bg-white/30"
+                            title="Drag right edge to adjust end date / duration"
+                          >|</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('');
+
+        container.innerHTML = `
+          <div class="min-w-max">
+            <div class="flex border-b border-slate-200 bg-slate-50">
+              <div class="w-72 sm:w-80 shrink-0 px-4 h-12 flex items-center justify-between border-r border-slate-200 bg-slate-50 sticky left-0 z-20 text-xs font-bold text-slate-600">
+                <span>Workflow Tasks (${filteredTasks.length})</span>
+                <span class="text-[11px] font-normal text-slate-400">${isWeekScale ? 'Week Ruler' : 'Day Ruler'}</span>
+              </div>
+              <div style="width: ${timelineWidth}px;" class="flex shrink-0">
+                ${headerCellsHtml}
+              </div>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+
+        bindGanttDirectInteractions();
+      }
+
+      // Direct mouse drag to move bar OR drag left/right edge to resize duration with live snap ruler tooltip
+      function bindGanttDirectInteractions() {
+        const tooltip = document.getElementById('ganttSnapTooltip');
+
+        function highlightSnapDay(dayIndex) {
+          document.querySelectorAll('[data-ruler-day-index]').forEach((el) => {
+            el.classList.remove('ring-2', 'ring-inset', 'ring-indigo-500', 'bg-indigo-200/70');
+          });
+          document.querySelectorAll('[data-grid-day-index]').forEach((el) => {
+            el.classList.remove('bg-indigo-100/60');
+          });
+          if (typeof dayIndex === 'number') {
+            const rCell = document.querySelector(`[data-ruler-day-index="${dayIndex}"]`);
+            const gCol = document.querySelector(`[data-grid-day-index="${dayIndex}"]`);
+            if (rCell) rCell.classList.add('ring-2', 'ring-inset', 'ring-indigo-500', 'bg-indigo-200/70');
+            if (gCol) gCol.classList.add('bg-indigo-100/60');
+          }
+        }
+
+        function positionTooltip(clientX, clientY, text) {
+          tooltip.textContent = text;
+          tooltip.classList.remove('hidden');
+          const offsetX = 14;
+          const offsetY = -42;
+          tooltip.style.left = `${Math.min(window.innerWidth - 260, Math.max(12, clientX + offsetX))}px`;
+          tooltip.style.top = `${Math.max(12, clientY + offsetY)}px`;
+        }
+
+        function hideTooltip() {
+          tooltip.classList.add('hidden');
+          highlightSnapDay(null);
+        }
+
+        document.querySelectorAll('[data-gantt-bar]').forEach((bar) => {
+          const taskId = bar.dataset.ganttBar;
+          const pxPerDay = Number(bar.dataset.pxPerDay) || 46;
+          const timelineStart = bar.dataset.timelineStart;
+
+          let mode = null; // 'move' | 'resize-start' | 'resize-end' | null
+          let startX = 0;
+          let maxPointerTravel = 0;
+          let origStartStr = '';
+          let origEndStr = '';
+          let origLeftPx = 0;
+          let origWidthPx = 0;
+
+          const onPointerDown = (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            const task = state.tasks.find((t) => t.id === taskId);
+            if (!task) return;
+
+            e.stopPropagation();
+            const handleEl = e.target.closest('[data-resize-handle]');
+            if (handleEl?.dataset.resizeHandle === 'start') {
+              mode = 'resize-start';
+            } else if (handleEl?.dataset.resizeHandle === 'end') {
+              mode = 'resize-end';
+            } else {
+              mode = 'move';
+            }
+
+            startX = e.clientX;
+            maxPointerTravel = 0;
+            origStartStr = task.startDate;
+            origEndStr = task.endDate;
+            origLeftPx = parseFloat(bar.style.left) || 0;
+            origWidthPx = parseFloat(bar.style.width) || pxPerDay;
+
+            bar.classList.add('interacting');
+            bar.setPointerCapture?.(e.pointerId);
+          };
+
+          const onPointerMove = (e) => {
+            if (!mode) return;
+            const dx = e.clientX - startX;
+            maxPointerTravel = Math.max(maxPointerTravel, Math.abs(dx));
+            const deltaDays = Math.round(dx / pxPerDay);
+
+            if (mode === 'move') {
+              bar.style.left = `${origLeftPx + deltaDays * pxPerDay}px`;
+              const previewStart = addDaysStr(origStartStr, deltaDays);
+              const previewEnd = addDaysStr(origEndStr, deltaDays);
+              const dur = Math.max(1, diffDaysStr(previewStart, previewEnd) + 1);
+              const snapIdx = diffDaysStr(timelineStart, previewStart);
+              highlightSnapDay(snapIdx);
+              positionTooltip(
+                e.clientX,
+                e.clientY,
+                `${formatReadableDate(previewStart)} → ${formatReadableDate(previewEnd)} · ${dur}d`
+              );
+            } else if (mode === 'resize-end') {
+              const origDur = Math.max(1, diffDaysStr(origStartStr, origEndStr) + 1);
+              const newDur = Math.max(1, origDur + deltaDays);
+              const newEnd = addDaysStr(origStartStr, newDur - 1);
+              bar.style.width = `${Math.max(pxPerDay * 0.92, newDur * pxPerDay - 4)}px`;
+              const snapIdx = diffDaysStr(timelineStart, newEnd);
+              highlightSnapDay(snapIdx);
+              positionTooltip(
+                e.clientX,
+                e.clientY,
+                `End: ${formatReadableDate(newEnd)} · ${newDur}d`
+              );
+            } else if (mode === 'resize-start') {
+              const origDur = Math.max(1, diffDaysStr(origStartStr, origEndStr) + 1);
+              const maxShiftRight = origDur - 1;
+              const clampedDelta = Math.min(maxShiftRight, deltaDays);
+              const newStart = addDaysStr(origStartStr, clampedDelta);
+              const newDur = Math.max(1, diffDaysStr(newStart, origEndStr) + 1);
+              bar.style.left = `${origLeftPx + clampedDelta * pxPerDay}px`;
+              bar.style.width = `${Math.max(pxPerDay * 0.92, newDur * pxPerDay - 4)}px`;
+              const snapIdx = diffDaysStr(timelineStart, newStart);
+              highlightSnapDay(snapIdx);
+              positionTooltip(
+                e.clientX,
+                e.clientY,
+                `Start: ${formatReadableDate(newStart)} · ${newDur}d`
+              );
+            }
+          };
+
+          const onPointerUp = (e) => {
+            if (!mode) return;
+            const currentMode = mode;
+            const dx = e.clientX - startX;
+            const deltaDays = Math.round(dx / pxPerDay);
+
+            mode = null;
+            bar.classList.remove('interacting');
+            bar.releasePointerCapture?.(e.pointerId);
+            hideTooltip();
+
+            const task = state.tasks.find((t) => t.id === taskId);
+            if (!task) return;
+
+            if (currentMode === 'move' && maxPointerTravel < 6) {
+              openTaskModal(taskId);
+              return;
+            }
+
+            if (currentMode === 'move' && deltaDays !== 0) {
+              task.startDate = addDaysStr(origStartStr, deltaDays);
+              task.endDate = addDaysStr(origEndStr, deltaDays);
+              task.week = inferWeekLabelFromDate(task.startDate, state.anchorMonday);
+              saveState();
+              renderGantt();
+              renderKpis();
+              showToast(`Moved "${task.title}" to ${formatShortMonthDay(task.startDate)}`, 'success');
+            } else if (currentMode === 'resize-end' && deltaDays !== 0) {
+              const origDur = Math.max(1, diffDaysStr(origStartStr, origEndStr) + 1);
+              const newDur = Math.max(1, origDur + deltaDays);
+              task.endDate = addDaysStr(origStartStr, newDur - 1);
+              saveState();
+              renderGantt();
+              renderKpis();
+              showToast(`Resized "${task.title}" to ${newDur} day(s)`, 'success');
+            } else if (currentMode === 'resize-start' && deltaDays !== 0) {
+              const origDur = Math.max(1, diffDaysStr(origStartStr, origEndStr) + 1);
+              const clampedDelta = Math.min(origDur - 1, deltaDays);
+              task.startDate = addDaysStr(origStartStr, clampedDelta);
+              task.week = inferWeekLabelFromDate(task.startDate, state.anchorMonday);
+              const newDur = Math.max(1, diffDaysStr(task.startDate, task.endDate) + 1);
+              saveState();
+              renderGantt();
+              renderKpis();
+              showToast(`Updated start to ${formatShortMonthDay(task.startDate)} (${newDur}d)`, 'success');
+            } else {
+              renderGantt();
+            }
+          };
+
+          bar.addEventListener('pointerdown', onPointerDown);
+          bar.addEventListener('pointermove', onPointerMove);
+          bar.addEventListener('pointerup', onPointerUp);
+          bar.addEventListener('pointercancel', onPointerUp);
+        });
+
+        document.querySelectorAll('[data-edit-task]').forEach((btn) => {
+          btn.addEventListener('click', () => openTaskModal(btn.dataset.editTask));
+        });
+      }
+
+      function renderSellers() {
+        const tbody = document.getElementById('sellersTableBody');
+        const query = (state.sellerSearch || '').trim().toLowerCase();
+
+        const filtered = state.sellers.filter((s) => {
+          const pct = calcAchievementPct(s.actualGmv, s.targetGmv);
+          const badge = getSellerStatusBadgeInfo(pct);
+          if (state.sellerStatusFilter !== 'ALL' && badge.label !== state.sellerStatusFilter) {
+            return false;
+          }
+          if (query) {
+            const hay = `${s.name} ${s.am} ${s.note || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 px-4 text-center text-slate-400">
+                No matching sellers found. Click "+ Add Seller" or change filter criteria.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((s) => {
+            const pct = calcAchievementPct(s.actualGmv, s.targetGmv);
+            const badge = getSellerStatusBadgeInfo(pct);
+            const barWidth = Math.min(100, Math.max(0, pct));
+            const barColor =
+              pct >= 100 ? 'bg-emerald-500' : pct >= 80 ? 'bg-amber-500' : 'bg-rose-500';
+
+            return `
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3 px-4">
+                  <div class="font-bold text-slate-900">${escapeHtml(s.name)}</div>
+                  <div class="text-[11px] text-slate-500">AM: ${escapeHtml(s.am)}</div>
+                  ${s.note ? `<div class="text-[11px] text-slate-500 mt-0.5 line-clamp-1" title="${escapeHtml(s.note)}">${escapeHtml(s.note)}</div>` : ''}
+                </td>
+                <td class="py-3 px-3 text-right whitespace-nowrap">
+                  <div class="font-bold text-slate-900">${formatCurrency(s.actualGmv)}</div>
+                  <div class="text-[11px] text-slate-400">Target ${formatCurrency(s.targetGmv)}</div>
+                </td>
+                <td class="py-3 px-3 text-right whitespace-nowrap">
+                  <div class="font-semibold text-slate-800">${Number(s.traffic || 0).toLocaleString()}</div>
+                  <div class="text-[11px] text-slate-500">CVR ${Number(s.cvr || 0).toFixed(1)}%</div>
+                </td>
+                <td class="py-3 px-3 min-w-[110px]">
+                  <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                    <span class="text-slate-800">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full ${barColor} rounded-full" style="width: ${barWidth}%"></div>
+                  </div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${badge.cls}">
+                    <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>
+                    ${badge.label}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <button type="button" data-edit-seller="${s.id}" class="text-indigo-600 hover:text-indigo-800 font-semibold mr-2">
+                    Edit
+                  </button>
+                  <button type="button" data-delete-seller="${s.id}" class="text-rose-600 hover:text-rose-800 font-semibold">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tbody.querySelectorAll('[data-edit-seller]').forEach((btn) => {
+          btn.addEventListener('click', () => openSellerModal(btn.dataset.editSeller));
+        });
+        tbody.querySelectorAll('[data-delete-seller]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteSeller;
+            state.sellers = state.sellers.filter((item) => item.id !== id);
+            saveState();
+            renderSellers();
+            renderKpis();
+            refreshAmBriefTextarea(true);
+            showToast('Removed seller record', 'info');
+          });
+        });
+      }
+
+      function renderTrafficLogs() {
+        const container = document.getElementById('trafficListContainer');
+        if (!state.trafficLogs.length) {
+          container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">No traffic logs yet. Click "+ Add Traffic Log" to add a channel update.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.trafficLogs
+          .map((item) => {
+            const pct = Number(item.changePct || 0);
+            const isPos = pct >= 0;
+            const badgeCls = isPos ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+            const sign = isPos ? '+' : '';
+            const cvrSign = Number(item.cvrDelta || 0) >= 0 ? '+' : '';
+
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center flex-wrap gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900">${escapeHtml(item.channel)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">
+                      Sessions ${sign}${pct}%
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">
+                      CVR ${cvrSign}${Number(item.cvrDelta || 0)}pp
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.reason)}</p>
+                </div>
+                <button
+                  type="button"
+                  data-delete-traffic="${item.id}"
+                  class="text-slate-400 hover:text-rose-600 text-sm font-bold px-1.5 py-0.5"
+                  title="Delete traffic log"
+                >
+                  &times;
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-delete-traffic]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteTraffic;
+            state.trafficLogs = state.trafficLogs.filter((t) => t.id !== id);
+            saveState();
+            renderTrafficLogs();
+            refreshAmBriefTextarea(true);
+            showToast('Deleted traffic log', 'info');
+          });
+        });
+      }
+
+      function renderChecklist() {
+        const container = document.getElementById('checklistContainer');
+        const badge = document.getElementById('checklistProgressBadge');
+        const doneCount = state.checklist.filter((c) => c.done).length;
+        badge.textContent = `${doneCount} / ${state.checklist.length} Done`;
+
+        if (!state.checklist.length) {
+          container.innerHTML = `<li class="text-xs text-slate-400 py-4 text-center">No checklist items yet.</li>`;
+          return;
+        }
+
+        container.innerHTML = state.checklist
+          .map(
+            (item) => `
+              <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-xs">
+                <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                  <input
+                    type="checkbox"
+                    data-toggle-check="${item.id}"
+                    ${item.done ? 'checked' : ''}
+                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span class="${item.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'} break-words">
+                    ${escapeHtml(item.text)}
+                  </span>
+                </label>
+                <button type="button" data-delete-check="${item.id}" class="text-slate-400 hover:text-rose-600 font-bold px-1.5" title="Delete item">
+                  &times;
+                </button>
+              </li>
+            `
+          )
+          .join('');
+
+        container.querySelectorAll('[data-toggle-check]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const found = state.checklist.find((c) => c.id === cb.dataset.toggleCheck);
+            if (found) {
+              found.done = cb.checked;
+              saveState();
+              renderChecklist();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-delete-check]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.checklist = state.checklist.filter((c) => c.id !== btn.dataset.deleteCheck);
+            saveState();
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderCustomWidgets() {
+        const grid = document.getElementById('customWidgetsGrid');
+        if (!state.customWidgets.length) {
+          grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-4 text-center">No custom PM widgets added yet.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.customWidgets
+          .map(
+            (w) => `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(w.title)}</div>
+                  <div class="text-sm font-bold text-slate-900 mt-0.5 break-words">${escapeHtml(w.value)}</div>
+                </div>
+                <button type="button" data-delete-widget="${w.id}" class="text-slate-400 hover:text-rose-600 text-sm font-bold" title="Remove widget">
+                  &times;
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        grid.querySelectorAll('[data-delete-widget]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.customWidgets = state.customWidgets.filter((w) => w.id !== btn.dataset.deleteWidget);
+            saveState();
+            renderCustomWidgets();
+          });
+        });
+      }
+
+      // Task Modal & Recurrence Controls
+      const taskModal = document.getElementById('taskModal');
+      function updateRecurrenceUiVisibility() {
+        const freq = document.getElementById('taskRecurrenceFreqSelect').value;
+        const interval = Math.max(1, Number(document.getElementById('taskRecurrenceIntervalInput').value) || 1);
+        const endMode = document.getElementById('taskRecurrenceEndModeSelect').value;
+        const hint = document.getElementById('recurrenceSummaryHint');
+
+        if (freq === 'none') {
+          hint.textContent = 'One-off task';
+          document.getElementById('recurrenceEndCountGroup').classList.add('hidden');
+          document.getElementById('recurrenceEndDateGroup').classList.add('hidden');
+          return;
+        }
+
+        const label = interval > 1 ? `Every ${interval} ${FREQ_LABELS[freq]}` : FREQ_LABELS[freq];
+        hint.textContent = `Repeats ${label}`;
+
+        if (endMode === 'until') {
+          document.getElementById('recurrenceEndCountGroup').classList.add('hidden');
+          document.getElementById('recurrenceEndDateGroup').classList.remove('hidden');
+          document.getElementById('recurrenceEndDateGroup').classList.add('grid');
+        } else {
+          document.getElementById('recurrenceEndDateGroup').classList.add('hidden');
+          document.getElementById('recurrenceEndDateGroup').classList.remove('grid');
+          document.getElementById('recurrenceEndCountGroup').classList.remove('hidden');
+        }
+      }
+
+      function openTaskModal(taskId = null) {
+        const form = document.getElementById('taskForm');
+        form.reset();
+        document.getElementById('taskIdInput').value = '';
+        document.getElementById('deleteTaskBtn').classList.add('hidden');
+        document.getElementById('duplicateTaskBtn').classList.add('hidden');
+
+        if (taskId) {
+          const task = state.tasks.find((t) => t.id === taskId);
+          if (!task) return;
+          document.getElementById('taskModalTitle').textContent = 'Edit Gantt Task';
+          document.getElementById('taskIdInput').value = task.id;
+          document.getElementById('taskTitleInput').value = task.title;
+          document.getElementById('taskCategorySelect').value = task.category;
+          document.getElementById('taskWeekSelect').value = task.week || 'W1';
+          document.getElementById('taskStartDateInput').value = task.startDate;
+          document.getElementById('taskEndDateInput').value = task.endDate;
+          document.getElementById('taskOwnerInput').value = task.owner || '';
+          document.getElementById('taskRelatedSellerInput').value = task.relatedSeller || '';
+          document.getElementById('taskStatusSelect').value = task.status || 'Not Started';
+          document.getElementById('taskProgressInput').value = task.progress ?? 0;
+
+          const rec = task.recurrence || { freq: 'none', interval: 1, endMode: 'count', count: 4, untilDate: '' };
+          document.getElementById('taskRecurrenceFreqSelect').value = rec.freq || 'none';
+          document.getElementById('taskRecurrenceIntervalInput').value = rec.interval || 1;
+          document.getElementById('taskRecurrenceEndModeSelect').value = rec.endMode || 'count';
+          document.getElementById('taskRecurrenceCountInput').value = rec.count || 4;
+          document.getElementById('taskRecurrenceUntilInput').value = rec.untilDate || addDaysStr(task.startDate, 28);
+
+          document.getElementById('deleteTaskBtn').classList.remove('hidden');
+          document.getElementById('duplicateTaskBtn').classList.remove('hidden');
+        } else {
+          document.getElementById('taskModalTitle').textContent = 'Add Gantt Task';
+          document.getElementById('taskStartDateInput').value = state.anchorMonday;
+          document.getElementById('taskEndDateInput').value = addDaysStr(state.anchorMonday, 1);
+          document.getElementById('taskWeekSelect').value = state.weekFilter !== 'ALL' ? state.weekFilter : 'W1';
+          document.getElementById('taskRecurrenceUntilInput').value = addDaysStr(state.anchorMonday, 28);
+        }
+
+        updateRecurrenceUiVisibility();
+        taskModal.classList.remove('hidden');
+        taskModal.classList.add('flex');
+      }
+
+      function closeTaskModal() {
+        taskModal.classList.add('hidden');
+        taskModal.classList.remove('flex');
+      }
+
+      // Seller Modal
+      const sellerModal = document.getElementById('sellerModal');
+      function openSellerModal(sellerId = null) {
+        const form = document.getElementById('sellerForm');
+        form.reset();
+        document.getElementById('sellerIdInput').value = '';
+
+        if (sellerId) {
+          const s = state.sellers.find((item) => item.id === sellerId);
+          if (!s) return;
+          document.getElementById('sellerModalTitle').textContent = 'Edit Managed Seller';
+          document.getElementById('sellerIdInput').value = s.id;
+          document.getElementById('sellerNameInput').value = s.name;
+          document.getElementById('sellerAmInput').value = s.am;
+          document.getElementById('sellerTargetGmvInput').value = s.targetGmv;
+          document.getElementById('sellerActualGmvInput').value = s.actualGmv;
+          document.getElementById('sellerTrafficInput').value = s.traffic ?? 0;
+          document.getElementById('sellerCvrInput').value = s.cvr ?? 0;
+          document.getElementById('sellerNoteInput').value = s.note || '';
+        } else {
+          document.getElementById('sellerModalTitle').textContent = 'Add Managed Seller';
+        }
+
+        sellerModal.classList.remove('hidden');
+        sellerModal.classList.add('flex');
+      }
+
+      function closeSellerModal() {
+        sellerModal.classList.add('hidden');
+        sellerModal.classList.remove('flex');
+      }
+
+      // Traffic Modal
+      const trafficModal = document.getElementById('trafficModal');
+      function openTrafficModal() {
+        document.getElementById('trafficForm').reset();
+        trafficModal.classList.remove('hidden');
+        trafficModal.classList.add('flex');
+      }
+
+      function closeTrafficModal() {
+        trafficModal.classList.add('hidden');
+        trafficModal.classList.remove('flex');
+      }
+
+      function applyMondayUpdateMode(targetMondayStr = null) {
+        const newMonday = targetMondayStr || getNextMondayStr(parseDateStr(state.anchorMonday));
+        const deltaDays = diffDaysStr(state.anchorMonday, newMonday);
+
+        state.anchorMonday = newMonday;
+        if (deltaDays !== 0) {
+          state.tasks = state.tasks.map((task) => {
+            const shiftedStart = addDaysStr(task.startDate, deltaDays);
+            const shiftedEnd = addDaysStr(task.endDate, deltaDays);
+            return {
+              ...task,
+              startDate: shiftedStart,
+              endDate: shiftedEnd,
+              week: inferWeekLabelFromDate(shiftedStart, newMonday),
+            };
+          });
+        }
+
+        saveState();
+        renderAll();
+        refreshAmBriefTextarea(true);
+        showToast(`Monday Update Mode applied: Anchor Monday set to ${formatReadableDate(newMonday)}`, 'success');
+      }
+
+      function syncMondaySellerTasks() {
+        const atRisk = state.sellers.filter((s) => calcAchievementPct(s.actualGmv, s.targetGmv) < 80);
+        const relatedLabel =
+          atRisk.length > 0
+            ? `Action Needed: ${atRisk.map((s) => s.name).join(', ')}`
+            : `All ${state.sellers.length} Managed Sellers`;
+
+        const existingTask = state.tasks.find(
+          (t) => t.week === 'W1' && t.category === 'Seller Performance' && t.startDate === state.anchorMonday
+        );
+
+        if (existingTask) {
+          existingTask.relatedSeller = relatedLabel;
+          existingTask.title = `Monday Seller Performance Review (${atRisk.length} At Risk)`;
+        } else {
+          state.tasks.unshift({
+            id: `t-${Date.now()}`,
+            title: `Monday Seller Performance Review (${atRisk.length} At Risk)`,
+            category: 'Seller Performance',
+            week: 'W1',
+            startDate: state.anchorMonday,
+            endDate: state.anchorMonday,
+            owner: 'Alex Chen (PM)',
+            relatedSeller: relatedLabel,
+            status: 'In Progress',
+            progress: 50,
+            seriesId: null,
+            recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+          });
+        }
+
+        saveState();
+        renderGantt();
+        renderKpis();
+        showToast('Synced Monday Seller Performance review task to Gantt chart', 'success');
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ecom-pm-monday-gantt-${state.anchorMonday}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON backup', 'success');
+      }
+
+      function exportCsv() {
+        const lines = [
+          ['Module', 'Title / Seller', 'Category / AM', 'Week / Status', 'Start / Actual GMV', 'End / Target GMV', 'Progress / Attainment %', 'Recurrence / Notes'].join(','),
+        ];
+
+        state.tasks.forEach((t) => {
+          const recText = formatRecurrenceBadge(t.recurrence) || 'One-off';
+          lines.push(
+            [
+              'Gantt Task',
+              csvEscape(t.title),
+              csvEscape(t.category),
+              csvEscape(`${t.week} / ${t.status}`),
+              csvEscape(t.startDate),
+              csvEscape(t.endDate),
+              csvEscape(`${t.progress}%`),
+              csvEscape(`Cadence: ${recText}; Owner: ${t.owner || ''}; Sellers: ${t.relatedSeller || ''}`),
+            ].join(',')
+          );
+        });
+
+        state.sellers.forEach((s) => {
+          const pct = calcAchievementPct(s.actualGmv, s.targetGmv);
+          lines.push(
+            [
+              'Managed Seller',
+              csvEscape(s.name),
+              csvEscape(s.am),
+              csvEscape(getSellerStatusBadgeInfo(pct).label),
+              csvEscape(s.actualGmv),
+              csvEscape(s.targetGmv),
+              csvEscape(`${pct}%`),
+              csvEscape(`Sessions: ${s.traffic}; CVR: ${s.cvr}%; ${s.note || ''}`),
+            ].join(',')
+          );
+        });
+
+        const bom = '\uFEFF';
+        const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ecom-pm-monday-report-${state.anchorMonday}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV report', 'success');
+      }
+
+      function downloadStandaloneHtml() {
+        const serializedState = JSON.stringify(state).replace(/<\//g, '<\\/');
+        const docClone = document.documentElement.cloneNode(true);
+        const inlineScript = docClone.querySelector('script:last-of-type');
+        if (inlineScript) {
+          inlineScript.textContent = inlineScript.textContent.replace(
+            'let state = loadState();',
+            `const EMBEDDED_STATE = ${serializedState};\n      let state = EMBEDDED_STATE || loadState();`
+          );
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ecom-pm-monday-gantt-en-${state.anchorMonday}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded standalone HTML file', 'success');
+      }
+
+      function csvEscape(val) {
+        const str = String(val ?? '');
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function bindEvents() {
+        document.getElementById('alignNextMondayBtn').addEventListener('click', () => applyMondayUpdateMode());
+        document.getElementById('downloadStandaloneHtmlBtn').addEventListener('click', downloadStandaloneHtml);
+
+        document.getElementById('anchorDateInput').addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          const dt = parseDateStr(e.target.value);
+          const day = dt.getDay();
+          const diffToMon = day === 0 ? -6 : 1 - day;
+          dt.setDate(dt.getDate() + diffToMon);
+          applyMondayUpdateMode(formatDateStr(dt));
+        });
+
+        document.querySelectorAll('.scale-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.scale = btn.dataset.scale;
+            document.querySelectorAll('.scale-btn').forEach((b) => {
+              if (b.dataset.scale === state.scale) {
+                b.className = 'scale-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
+              } else {
+                b.className = 'scale-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+              }
+            });
+            saveState();
+            renderGantt();
+          });
+        });
+
+        document.getElementById('weekFilterSelect').addEventListener('change', (e) => {
+          state.weekFilter = e.target.value;
+          saveState();
+          renderGantt();
+        });
+
+        document.getElementById('categoryFilterSelect').addEventListener('change', (e) => {
+          state.categoryFilter = e.target.value;
+          saveState();
+          renderGantt();
+        });
+
+        document.getElementById('recurrenceFilterSelect').addEventListener('change', (e) => {
+          state.recurrenceFilter = e.target.value;
+          saveState();
+          renderGantt();
+        });
+
+        // Recurrence modal controls
+        ['taskRecurrenceFreqSelect', 'taskRecurrenceIntervalInput', 'taskRecurrenceEndModeSelect'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', updateRecurrenceUiVisibility);
+          document.getElementById(id).addEventListener('input', updateRecurrenceUiVisibility);
+        });
+
+        document.getElementById('openNewTaskModalBtn').addEventListener('click', () => openTaskModal(null));
+        document.getElementById('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+        document.getElementById('cancelTaskModalBtn').addEventListener('click', closeTaskModal);
+
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const idVal = document.getElementById('taskIdInput').value;
+          const title = document.getElementById('taskTitleInput').value.trim();
+          const category = document.getElementById('taskCategorySelect').value;
+          const week = document.getElementById('taskWeekSelect').value;
+          let startDate = document.getElementById('taskStartDateInput').value;
+          let endDate = document.getElementById('taskEndDateInput').value;
+          if (!title || !startDate || !endDate) return;
+          if (diffDaysStr(startDate, endDate) < 0) {
+            endDate = startDate;
+          }
+
+          const recurrenceCfg = {
+            freq: document.getElementById('taskRecurrenceFreqSelect').value,
+            interval: Math.max(1, Number(document.getElementById('taskRecurrenceIntervalInput').value) || 1),
+            endMode: document.getElementById('taskRecurrenceEndModeSelect').value,
+            count: Math.max(1, Math.min(24, Number(document.getElementById('taskRecurrenceCountInput').value) || 4)),
+            untilDate: document.getElementById('taskRecurrenceUntilInput').value || addDaysStr(startDate, 28),
+          };
+
+          const replaceSeries =
+            recurrenceCfg.endMode === 'until'
+              ? document.getElementById('taskReplaceSeriesUntilCheckbox').checked
+              : document.getElementById('taskReplaceSeriesCheckbox').checked;
+
+          const basePayload = {
+            id: idVal || `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            category,
+            week,
+            startDate,
+            endDate,
+            owner: document.getElementById('taskOwnerInput').value.trim(),
+            relatedSeller: document.getElementById('taskRelatedSellerInput').value.trim(),
+            status: document.getElementById('taskStatusSelect').value,
+            progress: Math.min(100, Math.max(0, Number(document.getElementById('taskProgressInput').value) || 0)),
+          };
+
+          if (recurrenceCfg.freq !== 'none') {
+            const existingTask = idVal ? state.tasks.find((t) => t.id === idVal) : null;
+            const seriesId = existingTask?.seriesId || `series-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const expanded = expandRecurrenceInstances(
+              { ...basePayload, seriesId },
+              recurrenceCfg,
+              state.anchorMonday
+            );
+
+            if (idVal && replaceSeries) {
+              state.tasks = state.tasks.filter((t) => t.id !== idVal && t.seriesId !== existingTask?.seriesId);
+              state.tasks.push(...expanded);
+            } else if (idVal) {
+              const idx = state.tasks.findIndex((t) => t.id === idVal);
+              if (idx !== -1) {
+                state.tasks[idx] = { ...state.tasks[idx], ...expanded[0] };
+              }
+            } else {
+              state.tasks.push(...expanded);
+            }
+            showToast(`Saved recurring task (${expanded.length} occurrence${expanded.length > 1 ? 's' : ''})`, 'success');
+          } else if (idVal) {
+            const idx = state.tasks.findIndex((t) => t.id === idVal);
+            if (idx !== -1) {
+              state.tasks[idx] = {
+                ...state.tasks[idx],
+                ...basePayload,
+                seriesId: null,
+                recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+              };
+            }
+            showToast('Updated Gantt task', 'success');
+          } else {
+            state.tasks.push({
+              ...basePayload,
+              seriesId: null,
+              recurrence: { freq: 'none', interval: 1, endMode: 'count', count: 1, untilDate: '' },
+            });
+            showToast('Added Gantt task', 'success');
+          }
+
+          saveState();
+          closeTaskModal();
+          renderGantt();
+          renderKpis();
+        });
+
+        document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+          const idVal = document.getElementById('taskIdInput').value;
+          if (!idVal) return;
+          state.tasks = state.tasks.filter((t) => t.id !== idVal);
+          saveState();
+          closeTaskModal();
+          renderGantt();
+          renderKpis();
+          showToast('Deleted Gantt task', 'info');
+        });
+
+        document.getElementById('duplicateTaskBtn').addEventListener('click', () => {
+          const idVal = document.getElementById('taskIdInput').value;
+          const src = state.tasks.find((t) => t.id === idVal);
+          if (!src) return;
+          state.tasks.push({
+            ...src,
+            id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title: `${src.title} (Copy)`,
+            startDate: addDaysStr(src.startDate, 1),
+            endDate: addDaysStr(src.endDate, 1),
+          });
+          saveState();
+          closeTaskModal();
+          renderGantt();
+          renderKpis();
+          showToast('Duplicated task (+1 day)', 'success');
+        });
+
+        // Seller events
+        document.getElementById('openSellerModalBtn').addEventListener('click', () => openSellerModal(null));
+        document.getElementById('closeSellerModalBtn').addEventListener('click', closeSellerModal);
+        document.getElementById('cancelSellerModalBtn').addEventListener('click', closeSellerModal);
+
+        document.getElementById('sellerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const idVal = document.getElementById('sellerIdInput').value;
+          const payload = {
+            name: document.getElementById('sellerNameInput').value.trim(),
+            am: document.getElementById('sellerAmInput').value.trim(),
+            targetGmv: Math.max(0, Number(document.getElementById('sellerTargetGmvInput').value) || 0),
+            actualGmv: Math.max(0, Number(document.getElementById('sellerActualGmvInput').value) || 0),
+            traffic: Math.max(0, Number(document.getElementById('sellerTrafficInput').value) || 0),
+            cvr: Math.max(0, Number(document.getElementById('sellerCvrInput').value) || 0),
+            note: document.getElementById('sellerNoteInput').value.trim(),
+          };
+
+          if (!payload.name || !payload.am) return;
+
+          if (idVal) {
+            const idx = state.sellers.findIndex((s) => s.id === idVal);
+            if (idx !== -1) state.sellers[idx] = { ...state.sellers[idx], ...payload };
+            showToast('Updated seller performance', 'success');
+          } else {
+            state.sellers.push({
+              id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              ...payload,
+            });
+            showToast('Added Managed Seller', 'success');
+          }
+
+          saveState();
+          closeSellerModal();
+          renderSellers();
+          renderKpis();
+          refreshAmBriefTextarea(true);
+        });
+
+        document.querySelectorAll('.seller-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.sellerStatusFilter = btn.dataset.sellerFilter;
+            document.querySelectorAll('.seller-filter-btn').forEach((b) => {
+              if (b.dataset.sellerFilter === state.sellerStatusFilter) {
+                b.className = 'seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+              } else {
+                b.className = 'seller-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+              }
+            });
+            renderSellers();
+          });
+        });
+
+        document.getElementById('sellerSearchInput').addEventListener('input', (e) => {
+          state.sellerSearch = e.target.value;
+          renderSellers();
+        });
+
+        document.getElementById('syncMondaySellerTasksBtn').addEventListener('click', syncMondaySellerTasks);
+
+        // Traffic log events
+        document.getElementById('openTrafficModalBtn').addEventListener('click', openTrafficModal);
+        document.getElementById('closeTrafficModalBtn').addEventListener('click', closeTrafficModal);
+        document.getElementById('cancelTrafficModalBtn').addEventListener('click', closeTrafficModal);
+
+        document.getElementById('trafficForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const channel = document.getElementById('trafficChannelSelect').value;
+          const changePct = Number(document.getElementById('trafficChangePctInput').value) || 0;
+          const cvrDelta = Number(document.getElementById('trafficCvrDeltaInput').value) || 0;
+          const reason = document.getElementById('trafficReasonInput').value.trim();
+          if (!reason) return;
+
+          state.trafficLogs.unshift({
+            id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            channel,
+            changePct,
+            cvrDelta,
+            reason,
+          });
+
+          saveState();
+          closeTrafficModal();
+          renderTrafficLogs();
+          refreshAmBriefTextarea(true);
+          showToast('Added traffic update and refreshed AM brief', 'success');
+        });
+
+        // Checklist & custom widget events
+        document.getElementById('checklistForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('newChecklistInput');
+          const text = input.value.trim();
+          if (!text) return;
+          state.checklist.push({
+            id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            text,
+            done: false,
+          });
+          input.value = '';
+          saveState();
+          renderChecklist();
+          showToast('Added checklist item', 'success');
+        });
+
+        document.getElementById('customWidgetForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const titleEl = document.getElementById('widgetTitleInput');
+          const valEl = document.getElementById('widgetValueInput');
+          const title = titleEl.value.trim();
+          const value = valEl.value.trim();
+          if (!title || !value) return;
+
+          state.customWidgets.push({
+            id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            value,
+          });
+          titleEl.value = '';
+          valEl.value = '';
+          saveState();
+          renderCustomWidgets();
+          showToast('Added custom PM widget', 'success');
+        });
+
+        // AM report brief actions
+        document.getElementById('amBriefTextarea').addEventListener('input', (e) => {
+          state.customBrief = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('regenerateBriefBtn').addEventListener('click', () => {
+          refreshAmBriefTextarea(true);
+          showToast('Regenerated Monday AM brief from latest metrics', 'success');
+        });
+
+        document.getElementById('copyBriefBtn').addEventListener('click', () => {
+          const textarea = document.getElementById('amBriefTextarea');
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          try {
+            document.execCommand('copy');
+            showToast('Copied AM report brief to clipboard', 'success');
+          } catch (_) {
+            showToast('Unable to copy automatically; please copy manually', 'warning');
+          }
+        });
+
+        // JSON import/export & template reset
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+        document.getElementById('importJsonTriggerBtn').addEventListener('click', () => {
+          document.getElementById('importJsonFileInput').click();
+        });
+
+        document.getElementById('importJsonFileInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(String(reader.result));
+              if (!imported || !Array.isArray(imported.tasks) || !Array.isArray(imported.sellers)) {
+                showToast('Invalid JSON backup file format', 'error');
+                return;
+              }
+              state = {
+                ...createDefaultTemplate(imported.anchorMonday || getCurrentOrUpcomingMondayStr(new Date())),
+                ...imported,
+              };
+              saveState();
+              renderAll();
+              refreshAmBriefTextarea(false);
+              showToast('Imported JSON backup successfully', 'success');
+            } catch (_) {
+              showToast('Failed to parse JSON file', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetTemplateBtn').addEventListener('click', () => {
+          const defaultAnchor = getCurrentOrUpcomingMondayStr(new Date());
+          state = createDefaultTemplate(defaultAnchor);
+          saveState();
+          renderAll();
+          refreshAmBriefTextarea(true);
+          showToast('Reset to default e-commerce PM Monday template', 'success');
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('weekFilterSelect').value = state.weekFilter || 'ALL';
+        document.getElementById('categoryFilterSelect').value = state.categoryFilter || 'ALL';
+        document.getElementById('recurrenceFilterSelect').value = state.recurrenceFilter || 'ALL';
+        renderKpis();
+        renderGantt();
+        renderSellers();
+        renderTrafficLogs();
+        renderChecklist();
+        renderCustomWidgets();
+      }
+
+      bindEvents();
+      renderAll();
+      refreshAmBriefTextarea(false);
+    })();
+  </script>
+</body>
+</html>
